@@ -89,7 +89,7 @@ export default function Summary({ state, legStates, onOpenDay, onRetryRouting, o
                   <button type="button" className="linklike" onClick={() => onOpenDay(d.id)}>
                     Notte {d.short}
                   </button>
-                  <span>{h.name}</span>
+                  <span>{h.name.replace(/\//g, '/\u200b')}</span>
                   <span className={`badge ${h.booking === 'prenotato' ? 'badge-ok' : 'badge-todo'}`}>
                     {h.booking === 'prenotato' ? 'Prenotato' : 'Da prenotare'}
                   </span>
