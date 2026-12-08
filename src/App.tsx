@@ -9,6 +9,7 @@ import { allPlaceIds, dayPlaceIds, firstDayWithPlace, visitNumbers } from './lib
 import { hasCoords, legPoints, resolvePlace } from './lib/resolve';
 import { fetchRoute, legSignature, loadRouteCache, saveRouteCache, type RouteResult, type RouteState } from './lib/routing';
 import { STORAGE_KEY, UI_KEY, emptyState, usePersistentState } from './lib/storage';
+import finestrino from './assets/finestrino.png';
 
 interface UiState {
   dayId: string;
@@ -219,6 +220,7 @@ export default function App() {
       <header className="top">
         <div className="top-bar">
           <p className="brand">
+            <img className="brand-img" src={finestrino} alt="" width={40} height={40} />
             Florida in auto <span>20–28 feb 2027</span>
           </p>
           <nav className="tabs" aria-label="Sezioni">

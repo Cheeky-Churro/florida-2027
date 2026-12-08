@@ -44,9 +44,14 @@ svg { flex: none; }
   padding: calc(env(safe-area-inset-top) + 8px) 10px 10px;
 }
 .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
-.brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; }
-.brand span { font-weight: 500; opacity: 0.75; margin-left: 6px; font-size: 0.9rem; }
-@media (max-width: 420px) { .brand span { display: none; } }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; white-space: nowrap; min-width: 0; }
+.brand-img { width: 40px; height: 40px; flex: none; margin: -4px 0; }
+.brand span { font-weight: 500; opacity: 0.75; margin-left: -2px; font-size: 0.9rem; }
+@media (max-width: 420px) {
+  .brand span { display: none; }
+  .brand-img { width: 36px; height: 36px; }
+  .tabs button { padding: 7px 11px; }
+}
 .tabs { display: flex; gap: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 3px; }
 .tabs button { border: 0; background: transparent; color: #fff; font-weight: 700; font-size: 0.92rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
 .tabs button[aria-pressed='true'] { background: #fff; color: var(--ink); }
