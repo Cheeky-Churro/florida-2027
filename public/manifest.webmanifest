@@ -1,0 +1,1 @@
+{ "name": "Florida in auto 2027", "short_name": "Florida 2027", "start_url": "./", "display": "standalone", "background_color": "#f6f3ec", "theme_color": "#0b6e74", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
