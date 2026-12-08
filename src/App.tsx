@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TRIP, days, places } from './data/itinerary';
-import DayView, { markerSymbol } from './components/DayView';
+import { days, places } from './data/itinerary';
+import { DayHeader, DayProgram, NextCard, dayStyle, markerSymbol, type DayProps } from './components/DayView';
+import { IconArrowLeft, IconArrowRight, IconList, IconMap } from './components/Icons';
+import { progressOf, todayDayId } from './lib/progress';
 import MapView, { type MapFocus, type MapMarker, type MapRoute } from './components/MapView';
 import Summary from './components/Summary';
 import { allPlaceIds, dayPlaceIds, firstDayWithPlace, visitNumbers } from './lib/dayPlaces';
@@ -12,7 +14,8 @@ interface UiState {
   dayId: string;
   tab: 'giorno' | 'riepilogo';
   mapMode: 'giorno' | 'viaggio';
-  mapSize: 'normale' | 'piccola' | 'grande';
+  /** Solo su telefono: programma o mappa. */
+  pane: 'programma' | 'mappa';
 }
 
 const allLegs = days.flatMap((d) => d.legs);
@@ -88,16 +91,23 @@ function useRoutes(state: ReturnType<typeof emptyState>) {
 export default function App() {
   const [state, setState] = usePersistentState(STORAGE_KEY, emptyState);
   const [ui, setUi] = usePersistentState<UiState>(UI_KEY, () => ({
-    dayId: 'd20',
+    dayId: todayDayId() ?? 'd20',
     tab: 'giorno',
     mapMode: 'giorno',
-    mapSize: 'normale',
+    pane: 'programma',
   }));
   const { legStates, retry, clear, serviceDown } = useRoutes(state);
   const [focus, setFocus] = useState<MapFocus>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<{ id: string; n: number } | null>(null);
-  const mapRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLElement>(null);
   const dayStripRef = useRef<HTMLDivElement>(null);
+
+  // Durante il viaggio l'app si apre sul giorno di oggi.
+  useEffect(() => {
+    const today = todayDayId();
+    if (today) setUi((u) => ({ ...u, dayId: today }));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dayIndex = Math.max(0, days.findIndex((d) => d.id === ui.dayId));
   const day = days[dayIndex];
@@ -133,36 +143,51 @@ export default function App() {
     return out;
   }, [legStates]);
 
-  const dayLegsMissing = (ui.mapMode === 'giorno' ? day.legs : allLegs).filter((l) => legStates[l.id]?.status !== 'ok');
-  const dayLegsLoading = dayLegsMissing.filter((l) => legStates[l.id]?.status === 'loading');
+  const legsShown = ui.mapMode === 'giorno' ? day.legs : allLegs;
+  const legsMissing = legsShown.filter((l) => legStates[l.id]?.status !== 'ok');
+  const legsLoading = legsMissing.filter((l) => legStates[l.id]?.status === 'loading');
 
-  const selectDay = (id: string) => setUi((u) => ({ ...u, dayId: id, tab: 'giorno' }));
+  const selectDay = (id: string) => {
+    setOpenId(null);
+    setUi((u) => ({ ...u, dayId: id, tab: 'giorno' }));
+  };
 
   useEffect(() => {
-    dayStripRef.current?.querySelector('[aria-current="date"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [ui.dayId]);
+    const strip = dayStripRef.current;
+    const chip = strip?.querySelector<HTMLElement>('[aria-current="date"]');
+    if (strip && chip) strip.scrollTo({ left: chip.offsetLeft - strip.clientWidth / 2 + chip.offsetWidth / 2 });
+  }, [ui.dayId, ui.tab]);
 
   const showMap = () => {
-    const r = mapRef.current?.getBoundingClientRect();
-    if (r && (r.top < 0 || r.bottom > window.innerHeight)) mapRef.current!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      const r = mapRef.current?.getBoundingClientRect();
+      if (r && (r.top < 0 || r.top > 220)) mapRef.current!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const focusPlace = (id: string) => {
-    if (ui.mapMode === 'giorno' && !dayPlaceIds(day).includes(id)) setUi((u) => ({ ...u, mapMode: 'viaggio' }));
-    if (ui.mapSize === 'piccola') setUi((u) => ({ ...u, mapSize: 'normale' }));
+    setUi((u) => ({
+      ...u,
+      pane: 'mappa',
+      mapMode: u.mapMode === 'giorno' && !dayPlaceIds(day).includes(id) ? 'viaggio' : u.mapMode,
+    }));
     setFocus({ type: 'place', id, n: Date.now() });
     showMap();
   };
   const focusLeg = (id: string) => {
+    setUi((u) => ({ ...u, pane: 'mappa' }));
     setFocus({ type: 'leg', id, n: Date.now() });
     showMap();
   };
 
-  /** «Apri scheda» dal popup della mappa. */
+  /** «Apri scheda» dal popup della mappa: va al giorno, apre la voce e la mostra. */
   const openCard = (placeId: string) => {
-    let target = day;
-    if (!dayPlaceIds(day).includes(placeId)) target = firstDayWithPlace(placeId) ?? day;
-    setUi((u) => ({ ...u, dayId: target.id, tab: 'giorno' }));
+    const target = dayPlaceIds(day).includes(placeId) ? day : firstDayWithPlace(placeId) ?? day;
+    const all = [...target.program.mattina, ...target.program.pomeriggio, ...target.program.sera];
+    const visit = all.find((i) => i.type === 'visit' && i.placeId === placeId);
+    const leg = target.legs.find((l) => [l.from, ...(l.via ?? []), l.to].includes(placeId));
+    setOpenId(visit ? `place:${placeId}` : leg ? `leg:${leg.id}` : null);
+    setUi((u) => ({ ...u, dayId: target.id, tab: 'giorno', pane: 'programma' }));
     setScrollTo({ id: placeId, n: Date.now() });
   };
 
@@ -176,36 +201,41 @@ export default function App() {
     el.classList.add('flash');
   }, [scrollTo, ui.dayId]);
 
+  const dayProps: DayProps = {
+    day,
+    state,
+    setState,
+    legStates,
+    visitNo,
+    onFocusPlace: focusPlace,
+    onFocusLeg: focusLeg,
+    onRetryRouting: retry,
+    openId,
+    setOpenId,
+  };
+
   return (
-    <div className="app">
+    <div className="app" style={dayStyle(day.id)}>
       <header className="top">
-        <div className="brand">
-          <h1>{TRIP.title}</h1>
-          <p>{TRIP.subtitle}</p>
+        <div className="top-bar">
+          <p className="brand">
+            Florida in auto <span>20–28 feb 2027</span>
+          </p>
+          <nav className="tabs" aria-label="Sezioni">
+            <button type="button" aria-pressed={ui.tab === 'giorno'} onClick={() => setUi((u) => ({ ...u, tab: 'giorno' }))}>
+              Giorni
+            </button>
+            <button type="button" aria-pressed={ui.tab === 'riepilogo'} onClick={() => setUi((u) => ({ ...u, tab: 'riepilogo' }))}>
+              Riepilogo
+            </button>
+          </nav>
         </div>
-        <nav className="tabs" aria-label="Sezioni">
-          <button type="button" aria-pressed={ui.tab === 'giorno'} onClick={() => setUi((u) => ({ ...u, tab: 'giorno' }))}>
-            Giorno per giorno
-          </button>
-          <button type="button" aria-pressed={ui.tab === 'riepilogo'} onClick={() => setUi((u) => ({ ...u, tab: 'riepilogo' }))}>
-            Riepilogo
-          </button>
-        </nav>
         {ui.tab === 'giorno' && (
           <div className="day-picker">
-            <button
-              type="button"
-              className="arrow"
-              aria-label="Giorno precedente"
-              disabled={dayIndex === 0}
-              onClick={() => selectDay(days[dayIndex - 1].id)}
-            >
-              ‹
-            </button>
             <div className="day-strip" ref={dayStripRef} role="tablist" aria-label="Seleziona la data">
               {days.map((d) => {
-                const visits = Object.keys(visitNumbers(d));
-                const done = visits.filter((id) => state.done[`${d.id}:${id}`]).length;
+                const pr = progressOf(d, state.flightTime, state.done);
+                const [wd, n] = d.short.split(' ');
                 return (
                   <button
                     key={d.id}
@@ -213,28 +243,22 @@ export default function App() {
                     role="tab"
                     aria-selected={d.id === day.id}
                     aria-current={d.id === day.id ? 'date' : undefined}
+                    aria-label={`${d.short}, ${d.title}${pr.total ? `, ${pr.done} su ${pr.total} fatti` : ''}`}
                     onClick={() => selectDay(d.id)}
-                    className="day-chip"
+                    className={`day-chip ${pr.total && pr.done === pr.total ? 'all-done' : ''}`}
+                    style={dayStyle(d.id)}
                   >
-                    <span>{d.short}</span>
-                    {visits.length > 0 && (
-                      <small className={done === visits.length ? 'all-done' : ''}>
-                        {done}/{visits.length}
-                      </small>
+                    <span className="chip-wd">{wd}</span>
+                    <span className="chip-n">{n}</span>
+                    {pr.total > 0 && (
+                      <span className="chip-bar" aria-hidden="true">
+                        <i style={{ width: `${(pr.done / pr.total) * 100}%` }} />
+                      </span>
                     )}
                   </button>
                 );
               })}
             </div>
-            <button
-              type="button"
-              className="arrow"
-              aria-label="Giorno successivo"
-              disabled={dayIndex === days.length - 1}
-              onClick={() => selectDay(days[dayIndex + 1].id)}
-            >
-              ›
-            </button>
           </div>
         )}
       </header>
@@ -254,56 +278,63 @@ export default function App() {
           />
         </main>
       ) : (
-        <main className={`content layout map-${ui.mapSize}`}>
-          <section className="map-panel" ref={mapRef} aria-label="Mappa">
-            <div className="map-toolbar">
-              <div className="seg" role="group" aria-label="Vista mappa">
-                <button type="button" aria-pressed={ui.mapMode === 'giorno'} onClick={() => setUi((u) => ({ ...u, mapMode: 'giorno' }))}>
-                  Giorno selezionato
-                </button>
-                <button type="button" aria-pressed={ui.mapMode === 'viaggio'} onClick={() => setUi((u) => ({ ...u, mapMode: 'viaggio' }))}>
-                  Viaggio completo
-                </button>
-              </div>
-              <button
-                type="button"
-                className="btn-size"
-                aria-label={ui.mapSize === 'piccola' ? 'Ingrandisci mappa' : 'Riduci mappa'}
-                onClick={() =>
-                  setUi((u) => ({ ...u, mapSize: u.mapSize === 'piccola' ? 'normale' : u.mapSize === 'normale' ? 'grande' : 'piccola' }))
-                }
-              >
-                {ui.mapSize === 'piccola' ? 'Mostra mappa' : ui.mapSize === 'normale' ? 'Ingrandisci' : 'Riduci'}
+        <main className={`content layout pane-${ui.pane}`} aria-labelledby={`title-${day.id}`}>
+          <div className="lead">
+            <DayHeader {...dayProps} />
+            <NextCard {...dayProps} />
+            <div className="pane-switch" role="tablist" aria-label="Vista">
+              <button type="button" role="tab" aria-selected={ui.pane === 'programma'} onClick={() => setUi((u) => ({ ...u, pane: 'programma' }))}>
+                <IconList size={20} /> Programma
+              </button>
+              <button type="button" role="tab" aria-selected={ui.pane === 'mappa'} onClick={() => setUi((u) => ({ ...u, pane: 'mappa' }))}>
+                <IconMap size={20} /> Mappa
               </button>
             </div>
-            <div className="map-box" hidden={ui.mapSize === 'piccola'}>
-              <MapView
-                markers={markers}
-                routes={routes}
-                viewKey={`${ui.mapMode}-${ui.mapMode === 'giorno' ? day.id : 'all'}`}
-                focus={focus}
-                onOpenCard={openCard}
-                legBounds={legBounds}
-              />
+          </div>
+
+          <section className="program" aria-label="Programma del giorno">
+            <DayProgram {...dayProps} />
+            <nav className="day-nav" aria-label="Altri giorni">
+              {dayIndex > 0 && (
+                <button type="button" className="btn btn-quiet" onClick={() => { selectDay(days[dayIndex - 1].id); window.scrollTo({ top: 0 }); }}>
+                  <IconArrowLeft size={18} /> {days[dayIndex - 1].short}
+                </button>
+              )}
+              {dayIndex < days.length - 1 && (
+                <button type="button" className="btn btn-quiet next-day" onClick={() => { selectDay(days[dayIndex + 1].id); window.scrollTo({ top: 0 }); }}>
+                  {days[dayIndex + 1].short} <IconArrowRight size={18} />
+                </button>
+              )}
+            </nav>
+          </section>
+
+          <section className="map-panel" ref={mapRef} aria-label="Mappa">
+            <div className="seg" role="group" aria-label="Cosa mostra la mappa">
+              <button type="button" aria-pressed={ui.mapMode === 'giorno'} onClick={() => setUi((u) => ({ ...u, mapMode: 'giorno' }))}>
+                Giorno selezionato
+              </button>
+              <button type="button" aria-pressed={ui.mapMode === 'viaggio'} onClick={() => setUi((u) => ({ ...u, mapMode: 'viaggio' }))}>
+                Viaggio completo
+              </button>
             </div>
-            {dayLegsMissing.length > 0 && dayLegsLoading.length === 0 && (
-              <p className="route-status warn" role="status" data-testid="routing-banner">
-                {serviceDown ? 'Routing non disponibile' : 'Alcuni percorsi non sono disponibili'}: sulla mappa sono mostrate solo le tappe, senza
-                linee. I pulsanti «Naviga con Google Maps» funzionano comunque.{' '}
+            <MapView
+              markers={markers}
+              routes={routes}
+              viewKey={`${ui.mapMode}-${ui.mapMode === 'giorno' ? day.id : 'all'}-${ui.pane}`}
+              focus={focus}
+              onOpenCard={openCard}
+              legBounds={legBounds}
+            />
+            {legsMissing.length > 0 && legsLoading.length === 0 && (
+              <p className="alert route-status" role="status" data-testid="routing-banner">
+                {serviceDown ? 'Routing non disponibile' : 'Alcuni percorsi non sono disponibili'}: la mappa mostra solo le tappe, senza linee. «Naviga con
+                Google Maps» funziona comunque.{' '}
                 <button type="button" className="linklike" onClick={retry}>
                   Riprova
                 </button>
               </p>
             )}
-            {dayLegsLoading.length > 0 && <p className="route-status">Calcolo dei percorsi stradali…</p>}
-            <div className="legend" aria-label="Legenda">
-              <span><i className="mk mk-inline mk-visit">1</i> Visita</span>
-              <span><i className="mk mk-inline mk-hotel">H</i> Hotel</span>
-              <span><i className="mk mk-inline mk-parking">P</i> Parcheggio</span>
-              <span><i className="mk mk-inline mk-airport">✈</i> Aeroporto</span>
-              <span><i className="mk mk-inline mk-rental">A</i> Noleggio auto</span>
-              <span><i className="mk mk-inline mk-waypoint">›</i> Passaggio</span>
-            </div>
+            {legsLoading.length > 0 && <p className="route-status">Calcolo dei percorsi stradali…</p>}
             {ui.mapMode === 'giorno' && (
               <ol className="stop-list" aria-label="Tappe del giorno">
                 {dayPlaceIds(day).map((id) => {
@@ -311,43 +342,29 @@ export default function App() {
                   return (
                     <li key={id}>
                       <button type="button" onClick={() => focusPlace(id)} disabled={!hasCoords(p)}>
-                        <i className={`mk mk-inline mk-${p.kind}`}>{visitNo[id] ?? markerSymbol(p.kind)}</i>
-                        {p.name}
+                        <i className={`mk mk-inline mk-${p.kind}`} aria-hidden="true">
+                          {visitNo[id] ?? markerSymbol(p.kind)}
+                        </i>
+                        {p.short ?? p.name}
                       </button>
                     </li>
                   );
                 })}
               </ol>
             )}
-          </section>
-          <section className="program" aria-label="Programma del giorno">
-            <DayView
-              day={day}
-              state={state}
-              setState={setState}
-              legStates={legStates}
-              visitNo={visitNo}
-              onFocusPlace={focusPlace}
-              onFocusLeg={focusLeg}
-              onRetryRouting={retry}
-            />
-            <nav className="day-nav" aria-label="Altri giorni">
-              {dayIndex > 0 && (
-                <button type="button" className="btn btn-ghost" onClick={() => { selectDay(days[dayIndex - 1].id); window.scrollTo({ top: 0 }); }}>
-                  ‹ {days[dayIndex - 1].short}
-                </button>
-              )}
-              {dayIndex < days.length - 1 && (
-                <button type="button" className="btn btn-ghost" onClick={() => { selectDay(days[dayIndex + 1].id); window.scrollTo({ top: 0 }); }}>
-                  {days[dayIndex + 1].short} ›
-                </button>
-              )}
-            </nav>
+            <ul className="legend" aria-label="Legenda">
+              <li><i className="mk mk-inline mk-visit">1</i> Visita</li>
+              <li><i className="mk mk-inline mk-hotel">H</i> Hotel</li>
+              <li><i className="mk mk-inline mk-parking">P</i> Parcheggio</li>
+              <li><i className="mk mk-inline mk-airport" /> Aeroporto</li>
+              <li><i className="mk mk-inline mk-rental">A</i> Noleggio</li>
+              <li><i className="mk mk-inline mk-waypoint" /> Passaggio</li>
+            </ul>
           </section>
         </main>
       )}
       <footer className="foot">
-        Modifiche salvate solo su questo dispositivo. Mappa © OpenStreetMap contributors, percorsi OSRM. Tariffe e orari: verificare sempre sui siti ufficiali.
+        Modifiche salvate solo su questo telefono. Mappa © OpenStreetMap contributors, percorsi OSRM. Tariffe e orari: verificate sempre sui siti ufficiali.
       </footer>
     </div>
   );

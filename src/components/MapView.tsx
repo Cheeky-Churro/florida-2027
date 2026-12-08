@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import type { PlaceKind } from '../data/itinerary';
 import type { ResolvedPlace } from '../lib/resolve';
 import { hasCoords } from '../lib/resolve';
+import { PLANE_SVG } from './Icons';
 
 export interface MapMarker {
   place: ResolvedPlace;
@@ -42,9 +43,9 @@ const esc = (s: string) =>
 function icon(kind: PlaceKind, label: string) {
   return L.divIcon({
     className: '',
-    html: `<div class="mk mk-${kind}" aria-hidden="true">${esc(label)}</div>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+    html: `<div class="mk mk-${kind}" aria-hidden="true">${kind === 'airport' ? PLANE_SVG : esc(label)}</div>`,
+    iconSize: kind === 'waypoint' ? [18, 18] : [32, 32],
+    iconAnchor: kind === 'waypoint' ? [9, 9] : [16, 16],
     popupAnchor: [0, -14],
   });
 }
@@ -103,8 +104,8 @@ export default function MapView({ markers, routes, viewKey, focus, onOpenCard, l
     routeLayer.current.clearLayers();
     byId.current = {};
     for (const r of routes) {
-      L.polyline(r.coords, { color: '#ffffff', weight: 7, opacity: 0.9 }).addTo(routeLayer.current);
-      L.polyline(r.coords, { color: '#0b6e74', weight: 4, opacity: 0.95 }).addTo(routeLayer.current);
+      L.polyline(r.coords, { color: '#ffffff', weight: 8, opacity: 0.95 }).addTo(routeLayer.current);
+      L.polyline(r.coords, { color: '#13233a', weight: 4, opacity: 1 }).addTo(routeLayer.current);
     }
     const pts: L.LatLngExpression[] = [];
     for (const { place: p, label } of markers) {
@@ -114,6 +115,7 @@ export default function MapView({ markers, routes, viewKey, focus, onOpenCard, l
         `<div class="pop"><div class="pop-kind">${esc(KIND_LABEL[p.kind])}</div><strong>${esc(p.name)}</strong><div class="pop-addr">${esc(
           p.address,
         )}</div><button type="button" data-open-card="${esc(p.id)}">Apri scheda</button></div>`,
+        { autoPanPaddingTopLeft: L.point(56, 16), autoPanPaddingBottomRight: L.point(16, 16) },
       );
       mk.addTo(markerLayer.current);
       byId.current[p.id] = mk;

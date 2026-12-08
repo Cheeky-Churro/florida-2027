@@ -13,6 +13,7 @@ export function resolvePlace(id: string, state: UserState): ResolvedPlace {
   return {
     ...base,
     name: o.name,
+    short: o.name,
     address: o.address,
     lat: o.lat,
     lng: o.lng,
@@ -36,3 +37,5 @@ export function legUsesReplacedHotel(leg: Leg, state: UserState): boolean {
 export function hasCoords(p: Place): p is Place & { lat: number; lng: number } {
   return typeof p.lat === 'number' && typeof p.lng === 'number' && !Number.isNaN(p.lat) && !Number.isNaN(p.lng);
 }
+
+export const shortName = (p: Place) => p.short ?? p.name;

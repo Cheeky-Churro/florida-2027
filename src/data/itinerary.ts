@@ -22,6 +22,8 @@ export interface LinkRef {
 export interface Place {
   id: string;
   name: string;
+  /** Nome breve per elenchi e tratte. */
+  short?: string;
   kind: PlaceKind;
   address: string;
   lat?: number;
@@ -92,6 +94,7 @@ export const places: Record<string, Place> = {
   // ——— Aeroporto e noleggio ———
   'mia-terminal': {
     id: 'mia-terminal',
+    short: 'Aeroporto MIA',
     name: 'Miami International Airport (MIA) — terminal',
     kind: 'airport',
     address: '2100 NW 42nd Ave, Miami, FL 33142',
@@ -103,6 +106,7 @@ export const places: Record<string, Place> = {
   },
   'mia-rcc': {
     id: 'mia-rcc',
+    short: 'Rental Car Center',
     name: 'MIA Rental Car Center',
     kind: 'rental',
     address: '3900 NW 25th St, Miami, FL 33142',
@@ -120,6 +124,7 @@ export const places: Record<string, Place> = {
   // ——— Hotel (tutti «Da prenotare», sostituibili dall'app) ———
   'hotel-miami': {
     id: 'hotel-miami',
+    short: 'La Quinta Airport North',
     name: 'La Quinta Inn by Wyndham Miami Airport North',
     kind: 'hotel',
     address: '7401 NW 36th St, Miami, FL 33166',
@@ -132,6 +137,7 @@ export const places: Record<string, Place> = {
   },
   'hotel-lantana': {
     id: 'hotel-lantana',
+    short: 'Super 8 Lantana',
     name: 'Super 8 by Wyndham Lantana West Palm Beach',
     kind: 'hotel',
     address: '1255 Hypoluxo Rd, Lantana, FL 33462',
@@ -149,6 +155,7 @@ export const places: Record<string, Place> = {
   },
   'hotel-kissimmee': {
     id: 'hotel-kissimmee',
+    short: 'Super 8 Kissimmee',
     name: 'Super 8 by Wyndham Kissimmee/Maingate/Orlando Area',
     kind: 'hotel',
     address: '5875 W Irlo Bronson Memorial Hwy, Kissimmee, FL 34746',
@@ -169,6 +176,7 @@ export const places: Record<string, Place> = {
   },
   'hotel-florida-city': {
     id: 'hotel-florida-city',
+    short: 'Travelodge Florida City',
     name: 'Travelodge by Wyndham Florida City/Homestead/Everglades',
     kind: 'hotel',
     address: '409 SE 1st Ave, Florida City, FL 33034',
@@ -184,6 +192,7 @@ export const places: Record<string, Place> = {
   },
   'hotel-marathon': {
     id: 'hotel-marathon',
+    short: 'Kingsail Resort',
     name: 'Kingsail Resort',
     kind: 'hotel',
     address: '7050 Overseas Hwy, Marathon, FL 33050',
@@ -196,6 +205,7 @@ export const places: Record<string, Place> = {
   },
   'hotel-big-pine': {
     id: 'hotel-big-pine',
+    short: 'Big Pine Key Motel',
     name: 'Big Pine Key Motel',
     kind: 'hotel',
     address: '30725 Overseas Hwy, Big Pine Key, FL 33043',
@@ -210,6 +220,7 @@ export const places: Record<string, Place> = {
   // ——— Domenica 21: Miami ———
   'south-pointe': {
     id: 'south-pointe',
+    short: 'South Pointe Park',
     name: 'South Pointe Park (South Beach)',
     kind: 'parking',
     address: '1 Washington Ave, Miami Beach, FL 33139',
@@ -230,6 +241,7 @@ export const places: Record<string, Place> = {
   },
   'art-deco': {
     id: 'art-deco',
+    short: 'Ocean Drive e Art Déco',
     name: 'Ocean Drive e quartiere Art Déco',
     kind: 'visit',
     address: 'Art Deco Welcome Center, 1001 Ocean Dr, Miami Beach, FL 33139',
@@ -245,6 +257,7 @@ export const places: Record<string, Place> = {
   },
   'little-havana': {
     id: 'little-havana',
+    short: 'Little Havana',
     name: 'Little Havana — Calle Ocho e Domino Park',
     kind: 'visit',
     address: 'Máximo Gómez Park (Domino Park), 801 SW 15th Ave, Miami, FL 33135',
@@ -261,6 +274,7 @@ export const places: Record<string, Place> = {
   // ——— Lunedì 22: Kennedy Space Center ———
   ksc: {
     id: 'ksc',
+    short: 'Kennedy Space Center',
     name: 'Kennedy Space Center Visitor Complex',
     kind: 'visit',
     address: 'Space Commerce Way, Merritt Island, FL 32953',
@@ -292,6 +306,7 @@ export const places: Record<string, Place> = {
   // ——— Martedì 23: Magic Kingdom ———
   'mk-parking': {
     id: 'mk-parking',
+    short: 'Parcheggio Magic Kingdom',
     name: 'Parcheggio Magic Kingdom — Transportation and Ticket Center',
     kind: 'parking',
     address: '3111 World Dr, Lake Buena Vista, FL 32830',
@@ -310,6 +325,7 @@ export const places: Record<string, Place> = {
   },
   'mk-entrance': {
     id: 'mk-entrance',
+    short: 'Magic Kingdom',
     name: 'Magic Kingdom — ingresso del parco',
     kind: 'visit',
     address: '1180 Seven Seas Dr, Lake Buena Vista, FL 32830',
@@ -330,6 +346,7 @@ export const places: Record<string, Place> = {
   // ——— Giovedì 25: Everglades e Keys ———
   'royal-palm': {
     id: 'royal-palm',
+    short: 'Anhinga Trail',
     name: 'Royal Palm Visitor Center — Anhinga Trail (Everglades)',
     kind: 'visit',
     address: 'Everglades National Park, ingresso Ernest F. Coe, 40001 State Road 9336, Homestead, FL 33034',
@@ -350,6 +367,7 @@ export const places: Record<string, Place> = {
   },
   'florida-city': {
     id: 'florida-city',
+    short: 'Florida City',
     name: 'Florida City (passaggio obbligato)',
     kind: 'waypoint',
     address: 'Florida City, FL 33034',
@@ -360,6 +378,7 @@ export const places: Record<string, Place> = {
   },
   'key-largo': {
     id: 'key-largo',
+    short: 'Key Largo',
     name: 'Key Largo — sosta (John Pennekamp Coral Reef State Park, facoltativo)',
     kind: 'visit',
     address: '102601 Overseas Hwy, Key Largo, FL 33037',
@@ -380,6 +399,7 @@ export const places: Record<string, Place> = {
   },
   islamorada: {
     id: 'islamorada',
+    short: 'Islamorada',
     name: 'Islamorada — Founders Park (lato baia)',
     kind: 'visit',
     address: '87000 Overseas Hwy, Islamorada, FL 33036',
@@ -396,6 +416,7 @@ export const places: Record<string, Place> = {
   // ——— Venerdì 26: Keys e Key West ———
   'seven-mile': {
     id: 'seven-mile',
+    short: 'Seven Mile Bridge',
     name: 'Seven Mile Bridge (US‑1)',
     kind: 'waypoint',
     address: 'Overseas Hwy (US‑1), tra Marathon e Little Duck Key, FL',
@@ -406,6 +427,7 @@ export const places: Record<string, Place> = {
   },
   'bahia-honda': {
     id: 'bahia-honda',
+    short: 'Bahia Honda',
     name: 'Bahia Honda State Park',
     kind: 'visit',
     address: '36850 Overseas Hwy, Big Pine Key, FL 33043',
@@ -425,6 +447,7 @@ export const places: Record<string, Place> = {
   },
   'kw-parking': {
     id: 'kw-parking',
+    short: 'Garage di Key West',
     name: 'Key West — Old Town Park ’N Ride Garage',
     kind: 'parking',
     address: '300 Grinnell St, Key West, FL 33040',
@@ -438,6 +461,7 @@ export const places: Record<string, Place> = {
   },
   hemingway: {
     id: 'hemingway',
+    short: 'Casa di Hemingway',
     name: 'Ernest Hemingway Home and Museum',
     kind: 'visit',
     address: '907 Whitehead St, Key West, FL 33040',
@@ -452,6 +476,7 @@ export const places: Record<string, Place> = {
   },
   'duval-old-town': {
     id: 'duval-old-town',
+    short: 'Old Town e Duval Street',
     name: 'Old Town e Duval Street',
     kind: 'visit',
     address: 'Duval Street, Key West, FL 33040',
@@ -464,6 +489,7 @@ export const places: Record<string, Place> = {
   },
   mallory: {
     id: 'mallory',
+    short: 'Mallory Square',
     name: 'Mallory Square — tramonto',
     kind: 'visit',
     address: '400 Wall St, Key West, FL 33040',
