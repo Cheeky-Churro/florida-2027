@@ -24,4 +24,4 @@ FORM: Ocean Drive Deco, candidate 6 of the grounded list, seed:e6cea6815f00b27d.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 REVISION (user, 2026-12-08): more minimal. Inter everywhere (no Limelight display face), square day chips that fit the bar without scrolling, no double rules or deco bands, single 2px navy frame plus soft shadow on the Prossimo card. Kept: one pastel per day, navy ink, signal pink, pink strike-through on done items.
-REVISION (user, 2026-12-08): one warm sand colour (#f2cfa0) for every day instead of a pastel per day; date chips are a single translucent white on navy, selected day solid white.
+REVISION (user, 2026-12-08): one warm sand colour (#f7d384, yellower and more saturated) for every day instead of a pastel per day; date chips are a single translucent white on navy, selected day solid white.
