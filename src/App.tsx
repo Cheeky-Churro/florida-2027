@@ -221,7 +221,7 @@ export default function App() {
         <div className="top-bar">
           <p className="brand">
             <img className="brand-img" src={finestrino} alt="" width={40} height={40} />
-            Florida in auto <span>20–28 feb 2027</span>
+            Florida <span>20–28 feb 2027</span>
           </p>
           <nav className="tabs" aria-label="Sezioni">
             <button type="button" aria-pressed={ui.tab === 'giorno'} onClick={() => setUi((u) => ({ ...u, tab: 'giorno' }))}>
