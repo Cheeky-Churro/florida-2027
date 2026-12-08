@@ -22,7 +22,7 @@ import {
   IconWalk,
 } from './Icons';
 import { KIND_LABEL } from './MapView';
-import { DAY_COLORS } from './theme';
+import { DAY_COLOR } from './theme';
 
 type SetState = (fn: (s: UserState) => UserState) => void;
 
@@ -41,8 +41,8 @@ export interface DayProps {
 
 const PERIOD_LABEL = { mattina: 'Mattina', pomeriggio: 'Pomeriggio', sera: 'Sera' } as const;
 
-export function dayStyle(dayId: string): CSSProperties {
-  return { '--day': DAY_COLORS[dayId] } as CSSProperties;
+export function dayStyle(_dayId?: string): CSSProperties {
+  return { '--day': DAY_COLOR } as CSSProperties;
 }
 
 export function markerSymbol(kind: string) {
