@@ -6,7 +6,7 @@ export const DAY_COLORS: Record<string, string> = {
   d23: '#cdbbeb', // lilla
   d24: '#f8c39a', // pesca
   d25: '#c4e49c', // key lime
-  d26: '#8fd3e0', // acqua
+  d26: '#f2cfa0', // sabbia calda
   d27: '#f9ab92', // corallo
   d28: '#c7d6f0', // azzurro Milano
 };
