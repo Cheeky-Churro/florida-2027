@@ -34,6 +34,12 @@ npm test           # test automatici (calcoli, link di navigazione, dati)
 
 La cartella `dist/` prodotta da `npm run build` è un sito statico: si può pubblicare su qualunque hosting statico (GitHub Pages, Netlify, Cloudflare Pages…) e aprire dal telefono. I percorsi sono relativi (`base: './'`), quindi funziona anche in una sottocartella. Dopo la prima apertura l’app resta consultabile offline grazie a un piccolo service worker (la mappa di base e il routing richiedono la connessione).
 
+### Accesso riservato (Cloudflare Pages + Cloudflare Access)
+
+L'app è pubblicata su Cloudflare Pages, collegato a questo repository (privato): ogni push su `main` la ripubblica. Impostazioni di build: comando `npm run build`, cartella `dist`, Node 20 (file `.node-version`).
+
+L'accesso è protetto da Cloudflare Access: chi apre il link inserisce la propria email e riceve un codice. Entrano solo le email nella lista della policy (Cloudflare → Zero Trust → Access → Applications). La protezione copre sia l'indirizzo principale `florida-2027.pages.dev` sia le anteprime `*.florida-2027.pages.dev`. Per aggiungere o togliere una persona basta modificare la lista delle email.
+
 Le modifiche (spunte, note, hotel sostituiti, orari dei voli) sono salvate **solo sul dispositivo** (localStorage): ogni telefono ha le sue.
 
 ## Aggiornare l’itinerario

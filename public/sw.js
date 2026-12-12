@@ -1,6 +1,6 @@
 // Service worker minimale: rende l'app consultabile offline dopo la prima apertura.
 // Mette in cache solo i file dell'app (stessa origine), non le mappe né il routing.
-const CACHE = 'florida2027-v1';
+const CACHE = 'florida2027-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
 });
@@ -16,8 +16,11 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        // Salva solo risposte valide dell'app: un rinvio al login di Cloudflare Access non deve finire in cache.
+        if (res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return res;
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html'))),
